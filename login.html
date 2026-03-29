@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Estoque Fácil</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <small>Projeto Portfólio</small>
+        <h1>Estoque Fácil</h1>
+        <p>Acesse sua conta para entrar no sistema.</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" placeholder="Digite seu e-mail" required />
+        </div>
+
+        <div class="form-group">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" placeholder="Digite sua senha" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+      </form>
+
+      <div class="login-test">
+        <strong>Acessos de teste</strong>
+        <p>Admin: admin@email.com / 123456</p>
+        <p>Funcionário: funcionario@email.com / 123456</p>
+      </div>
+
+      <p id="loginMensagem" class="login-message"></p>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estoque Fácil</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <small>Sistema de Gestão</small>
+        <h1>Estoque<br>Fácil</h1>
+      </div>
+
+      <nav class="menu">
+        <button class="active" data-view="dashboard" id="menuDashboard">Dashboard</button>
+        <button data-view="produtos" id="menuProdutos">Produtos</button>
+        <button data-view="movimentacoes" id="menuMovimentacoes">Movimentações</button>
+        <button id="logoutBtn">Sair</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div><strong id="userName"></strong> • <span id="userRole"></span></div>
+        <div>Painel Administrativo</div>
+      </div>
+
+      <section id="dashboardView" class="panel view">
+        <div class="eyebrow">Visão geral</div>
+        <h2 class="title">Dashboard</h2>
+
+        <div class="stats">
+          <div class="card">
+            <h3>Total de produtos</h3>
+            <p id="totalProdutos">0</p>
+          </div>
+          <div class="card">
+            <h3>Itens em estoque</h3>
+            <p id="totalEstoque">0</p>
+          </div>
+          <div class="card">
+            <h3>Estoque baixo</h3>
+            <p id="estoqueBaixo">0</p>
+          </div>
+          <div class="card">
+            <h3>Valor total</h3>
+            <p id="valorEstoque">R$ 0,00</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 28px;">
+          <h3 class="section-title">Estoque por produto</h3>
+          <canvas id="graficoEstoque" height="100"></canvas>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div class="card">
+            <h3 class="section-title">Entradas vs Saídas</h3>
+            <canvas id="graficoMovimentacoes" height="140"></canvas>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Status do estoque</h3>
+            <canvas id="graficoStatus" height="140"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="section-title">Produtos com estoque baixo</h3>
+            <div id="listaBaixo"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Visão do sistema</h3>
+            <p class="text-muted line-height">
+              Sistema de controle de estoque com gestão de produtos, movimentações de entrada e saída,
+monitoramento de níveis mínimos e visualização de indicadores em tempo real.
+            </p>
+            <p class="footer-note">
+              Excelente projeto para portfólio porque mostra CRUD, dashboard, manipulação de dados e lógica de negócio.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="produtosView" class="panel view hidden">
+        <div class="eyebrow">Cadastro e consulta</div>
+        <h2 class="title">Produtos</h2>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="section-title" id="formTitle">Cadastrar produto</h3>
+
+            <form id="produtoForm">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label for="nome">Nome do produto</label>
+                  <input type="text" id="nome" placeholder="Ex: Arroz 5kg" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="categoria">Categoria</label>
+                  <select id="categoria" required>
+                    <option value="">Selecione</option>
+                    <option>Alimentos</option>
+                    <option>Bebidas</option>
+                    <option>Limpeza</option>
+                    <option>Higiene</option>
+                    <option>Outros</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="quantidade">Quantidade</label>
+                  <input type="number" id="quantidade" min="0" placeholder="0" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="preco">Preço unitário</label>
+                  <input type="number" id="preco" min="0" step="0.01" placeholder="0.00" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="minimo">Estoque mínimo</label>
+                  <input type="number" id="minimo" min="0" placeholder="5" required />
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn">Salvar produto</button>
+                <button type="button" class="btn btn-secondary" id="cancelEditBtn">Cancelar edição</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Buscar e filtrar</h3>
+
+            <div class="toolbar">
+              <input type="text" id="buscaInput" placeholder="Buscar por nome..." />
+              <select id="filtroCategoria">
+                <option value="">Todas as categorias</option>
+                <option>Alimentos</option>
+                <option>Bebidas</option>
+                <option>Limpeza</option>
+                <option>Higiene</option>
+                <option>Outros</option>
+              </select>
+              <button type="button" class="btn btn-primary" onclick="exportarCSV()">
+                Exportar para Excel
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Qtd</th>
+                    <th>Preço</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaProdutos"></tbody>
+              </table>
+            </div>
+
+            <div id="emptyTable" class="empty">Nenhum produto cadastrado.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="movimentacoesView" class="panel view hidden">
+        <div class="eyebrow">Entrada e saída</div>
+        <h2 class="title">Movimentações</h2>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="section-title">Registrar movimentação</h3>
+
+            <form id="movimentacaoForm">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label for="movProduto">Produto</label>
+                  <select id="movProduto" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="movTipo">Tipo</label>
+                  <select id="movTipo" required>
+                    <option value="">Selecione</option>
+                    <option value="entrada">Entrada</option>
+                    <option value="saida">Saída</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="movQuantidade">Quantidade</label>
+                  <input type="number" id="movQuantidade" min="1" placeholder="1" required />
+                </div>
+
+                <div class="form-group full">
+                  <label for="movMotivo">Motivo</label>
+                  <input type="text" id="movMotivo" placeholder="Ex: compra, venda, perda, ajuste..." required />
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" class="btn btn-primary">Registrar</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Histórico</h3>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Produto</th>
+                    <th>Tipo</th>
+                    <th>Qtd</th>
+                    <th>Motivo</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaMovimentacoes"></tbody>
+              </table>
+            </div>
+
+            <div id="emptyMov" class="empty">Nenhuma movimentação registrada.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+<div id="toastContainer" class="toast-container"></div>
+
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Confirmar ação</h3>
+    <p id="confirmMessage">Tem certeza?</p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancelar</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">Excluir</button>
+    </div>
+  </div>
+</div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
